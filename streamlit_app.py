@@ -105,17 +105,6 @@ st.markdown(
         box-shadow: 0 3px 8px #8c682322;
     }
     .comparison-fraction small { color: #675a42; font-weight: 700; }
-    .matching-scene .pizza-image, .matching-scene .round-food {
-        width: min(22vw, 105px);
-    }
-    .matching-scene .tiles {
-        width: min(100%, 130px); gap: 2px; padding: 4px;
-    }
-    .matching-scene .tile { min-height: 28px; border-width: 2px; }
-    .matching-line {
-        width: 100%; margin-top: 2rem;
-        border-top: 4px dotted #f0a94e;
-    }
     .treasure-card .pizza-image, .treasure-card .round-food {
         width: min(24vw, 115px);
     }
@@ -340,6 +329,8 @@ if "question_index" not in st.session_state:
     st.session_state.question_index = 0
 if "feedback" not in st.session_state:
     st.session_state.feedback = None
+if "help_state" not in st.session_state:
+    st.session_state.help_state = None
 
 lesson_index = st.session_state.lesson_index
 question_index = st.session_state.question_index
@@ -370,6 +361,7 @@ def advance_question() -> None:
 
 
 def submit_answer(is_correct: bool, correct_message: str, hint: str) -> None:
+    st.session_state.help_state = None
     if is_correct:
         st.session_state.feedback = (correct_message, "success")
         advance_question()
@@ -378,10 +370,37 @@ def submit_answer(is_correct: bool, correct_message: str, hint: str) -> None:
     st.rerun()
 
 
-def reveal_answer(message: str) -> None:
-    st.session_state.feedback = (message, "info")
-    advance_question()
-    st.rerun()
+def show_help_choices(question_key: str, hint: str, answer: str) -> None:
+    help_state = st.session_state.help_state
+    if help_state and help_state["question"] == question_key:
+        st.info(f"💡 힌트: {help_state['hint']}")
+        retry_col, skip_col = st.columns(2)
+        with retry_col:
+            if st.button("다시 풀어볼래요", key=f"retry_{question_key}"):
+                st.session_state.feedback = (help_state["hint"], "info")
+                st.session_state.help_state = None
+                st.rerun()
+        with skip_col:
+            if st.button("다음 문제로 넘어갈래요", key=f"skip_{question_key}"):
+                st.session_state.feedback = (
+                    f"정답을 볼게요! {help_state['answer']}",
+                    "info",
+                )
+                st.session_state.help_state = None
+                advance_question()
+                st.rerun()
+        return
+
+    if help_state:
+        st.session_state.help_state = None
+    if st.button("잘 모르겠어요 🤔", key=f"help_{question_key}"):
+        st.session_state.feedback = None
+        st.session_state.help_state = {
+            "question": question_key,
+            "hint": hint,
+            "answer": answer,
+        }
+        st.rerun()
 
 
 if lesson_index < lesson_count:
@@ -439,8 +458,11 @@ if lesson_index == 0:
                 "보물 찾기 성공! 피자는 2/4, 오렌지는 3/6이에요. 조각 수는 달라도 둘 다 반이에요! 🎉",
                 "전체 조각을 똑같이 나눴는지 살펴보고, 그중 절반이 색칠된 그림을 찾아봐요.",
             )
-        if st.button("잘 모르겠어요 🤔", key=f"reveal_0_{question_index}"):
-            reveal_answer("피자 2/4와 오렌지 3/6이 보물이에요. 둘 다 전체의 반이에요!")
+        show_help_choices(
+            "0_2",
+            "색칠된 조각 수와 전체 조각 수를 각각 세어 보고, 반씩 색칠된 그림을 찾아봐요.",
+            "피자 2/4와 오렌지 3/6이 보물이에요. 둘 다 전체의 반이에요!",
+        )
     else:
         question = questions[question_index]
         st.subheader("색칠한 조각은 몇 개일까요?")
@@ -458,10 +480,11 @@ if lesson_index == 0:
                 f"정답이에요! 색칠한 부분은 {question['answer']}예요.",
                 "위 숫자는 색칠한 조각 수, 아래 숫자는 전체 조각 수예요. 그림을 다시 세어 보세요.",
             )
-        if st.button("잘 모르겠어요 🤔", key=f"reveal_0_{question_index}"):
-            reveal_answer(
-                f"정답은 {question['answer']}예요. 위 숫자는 색칠한 조각, 아래 숫자는 전체 조각을 나타내요."
-            )
+        show_help_choices(
+            f"0_{question_index}",
+            "위 숫자는 색칠한 조각 수, 아래 숫자는 전체 조각 수예요.",
+            f"그림에 맞는 분수는 {question['answer']}예요.",
+        )
 
 elif lesson_index == 1:
     challenges = [
@@ -522,10 +545,11 @@ elif lesson_index == 1:
             )
     else:
         st.info("먼저 위에서 색칠할 조각 수를 골라 보세요.")
-    if st.button("잘 모르겠어요 🤔", key=f"reveal_1_{question_index}"):
-        reveal_answer(
-            f"정답은 {target}/{parts}예요. {parts}조각 중 {target}조각을 색칠하면 돼요."
-        )
+    show_help_choices(
+        f"1_{question_index}",
+        f"색칠한 조각은 {target}개, 전체 조각은 {parts}개예요.",
+        f"정답은 {target}/{parts}예요.",
+    )
 
 elif lesson_index == 2:
     if question_index == 1:
@@ -556,8 +580,11 @@ elif lesson_index == 2:
                 "칙칙폭폭! 잘했어요. 1/4, 2/4, 3/4 순서로 점점 커져요! 🚂",
                 "모두 네 조각으로 나뉘어 있어요. 색칠한 조각이 적은 분수가 더 작아요.",
             )
-        if st.button("잘 모르겠어요 🤔", key=f"reveal_2_{question_index}"):
-            reveal_answer("정답은 1/4, 2/4, 3/4 순서예요. 기차를 다시 출발시켜 볼까요?")
+        show_help_choices(
+            f"2_{question_index}",
+            "모두 네 조각으로 나뉘어 있어요. 색칠한 조각이 적은 분수가 더 작아요.",
+            "정답은 1/4, 2/4, 3/4 순서예요.",
+        )
     else:
         comparisons = [
             (("피자 A", 2, 1, "pizza", "🍕"), ("피자 B", 3, 2, "pizza", "🍕"), "오른쪽"),
@@ -592,15 +619,20 @@ elif lesson_index == 2:
                 f"정답이에요! {explanation}",
                 "조각 수만 보지 말고, 전체에서 색칠한 곳이 얼마나 되는지 비교해 보세요.",
             )
-        if st.button("잘 모르겠어요 🤔", key=f"reveal_2_{question_index}"):
-            if left[2] / left[1] == right[2] / right[1]:
-                comparison_answer = "두 그림에서 색칠한 크기가 같아요."
-            else:
-                comparison_answer = (
-                    f"{correct_answer}이 더 커요. 왼쪽은 {left[2]}/{left[1]}, "
-                    f"오른쪽은 {right[2]}/{right[1]}예요."
-                )
-            reveal_answer(comparison_answer)
+        if left[2] / left[1] == right[2] / right[1]:
+            comparison_hint = "두 그림에서 색칠한 조각 수와 전체 조각 수를 살펴봐요."
+            comparison_answer = "두 그림에서 색칠한 크기가 같아요."
+        else:
+            comparison_hint = "그림 옆 분수를 보고 색칠된 조각의 크기를 비교해 봐요."
+            comparison_answer = (
+                f"{correct_answer}이 더 커요. 왼쪽은 {left[2]}/{left[1]}, "
+                f"오른쪽은 {right[2]}/{right[1]}예요."
+            )
+        show_help_choices(
+            f"2_{question_index}",
+            comparison_hint,
+            comparison_answer,
+        )
 
 elif lesson_index == 3:
     questions = [
@@ -703,8 +735,17 @@ elif lesson_index == 3:
             f"정답은 {colored}/{parts}예요. 위 숫자는 색칠한 조각 {colored}개, "
             f"아래 숫자는 전체 조각 {parts}개예요."
         )
-    if st.button("잘 모르겠어요 🤔", key=f"reveal_3_{question_index}"):
-        reveal_answer(answer_explanation)
+    if question_index == 1:
+        help_hint = "색칠한 조각 수는 위 숫자, 전체 조각 수는 아래 숫자예요."
+    elif question_index == 2:
+        help_hint = "먹은 조각 수는 몇 개일까요? 피자 한 판은 모두 몇 조각일까요?"
+    else:
+        help_hint = "색칠한 조각과 전체 조각을 각각 세어 보세요."
+    show_help_choices(
+        f"3_{question_index}",
+        help_hint,
+        answer_explanation,
+    )
 
 else:
     st.balloons()

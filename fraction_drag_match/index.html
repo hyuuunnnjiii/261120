@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: #493e32;
+        font-family: sans-serif;
+        background: transparent;
+      }
+      .matching-board {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 54px minmax(110px, .6fr);
+        gap: 8px;
+        align-items: stretch;
+        padding: 8px 4px;
+      }
+      .picture-targets, .fraction-bank {
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        gap: 12px;
+      }
+      .fraction-bank { align-items: stretch; }
+      .target-card {
+        position: relative;
+        min-height: 130px;
+        padding: 8px 6px;
+        border: 3px dashed #d8c6e8;
+        border-radius: 20px;
+        background: #fffafd;
+        text-align: center;
+        transition: .15s ease;
+      }
+      .target-card.over {
+        border-color: #ef9b43;
+        background: #fff2d6;
+        transform: scale(1.02);
+      }
+      .target-card.matched {
+        border-style: solid;
+        border-color: #83c6a5;
+        background: #f0fff6;
+      }
+      .target-name {
+        margin-bottom: 2px;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .target-art { min-height: 70px; }
+      .target-art .scene { padding: 0; }
+      .target-art .scene-caption { display: none; }
+      .target-art .pizza-image, .target-art .round-food {
+        width: 82px;
+        margin: 0 auto;
+      }
+      .target-art .tiles {
+        width: min(100%, 112px);
+        gap: 2px;
+        padding: 4px;
+        margin: 0 auto;
+      }
+      .target-art .tile { min-height: 24px; border-width: 2px; }
+      .target-art .objects { gap: 3px; }
+      .target-art .object { width: 29px; height: 29px; font-size: 18px; }
+      .target-art .color-guide { gap: 3px; margin-top: 3px; font-size: 10px; }
+      .target-art .color-note { gap: 3px; padding: 2px 5px; border-width: 1px; }
+      .target-art .color-dot { width: 12px; height: 12px; border-width: 1px; }
+      .drop-hint {
+        min-height: 20px;
+        margin-top: 3px;
+        color: #6a5b74;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .target-card.matched .drop-hint { color: #286844; }
+      .fraction-token {
+        position: relative;
+        z-index: 3;
+        min-height: 56px;
+        border: 3px solid #fff;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #fff0a8, #ffd8e8);
+        box-shadow: 0 3px 8px #493e3226;
+        color: #493e32;
+        font-size: 20px;
+        font-weight: 900;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      .fraction-token:active { cursor: grabbing; }
+      .fraction-token.selected {
+        outline: 3px solid #8965c2;
+        transform: translateY(-2px);
+      }
+      .connectors {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .connector-path {
+        fill: none;
+        stroke: #8d68b4;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 7 6;
+        opacity: .9;
+      }
+      .drag-ghost {
+        position: fixed;
+        z-index: 20;
+        width: 90px;
+        min-height: 48px;
+        display: grid;
+        place-items: center;
+        border: 3px solid #fff;
+        border-radius: 16px;
+        background: #ffe5a7;
+        box-shadow: 0 8px 18px #0003;
+        color: #493e32;
+        font-size: 19px;
+        font-weight: 900;
+        pointer-events: none;
+      }
+      .board-status {
+        min-height: 24px;
+        margin: 4px 0 8px;
+        color: #58456d;
+        font-weight: 700;
+        text-align: center;
+      }
+      .reset-button {
+        display: block;
+        margin: 0 auto;
+        padding: 8px 16px;
+        border: 2px solid #e8d9f3;
+        border-radius: 14px;
+        background: white;
+        color: #57456d;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      @media (max-width: 560px) {
+        .matching-board { grid-template-columns: minmax(0, 1fr) 30px minmax(82px, .62fr); gap: 4px; }
+        .target-card { min-height: 118px; padding: 6px 3px; }
+        .target-art .pizza-image, .target-art .round-food { width: 66px; }
+        .fraction-token { min-height: 50px; font-size: 17px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      const app = document.getElementById("app");
+      let matches = [];
+      let selectedFraction = "";
+      let currentArgs = null;
+      let dragState = null;
+      let ghost = null;
+      let ignoreClickUntil = 0;
+
+      function notify(type, data) {
+        window.parent.postMessage(
+          { isStreamlitMessage: true, type, ...data },
+          "*"
+        );
+      }
+
+      function sendMatches() {
+        notify("streamlit:setComponentValue", {
+          value: matches,
+          dataType: "json",
+        });
+      }
+
+      function drawConnections() {
+        const board = app.querySelector(".matching-board");
+        const svg = app.querySelector(".connectors");
+        if (!board || !svg) return;
+
+        const boardRect = board.getBoundingClientRect();
+        svg.setAttribute("viewBox", `0 0 ${board.clientWidth} ${board.clientHeight}`);
+        svg.innerHTML = "";
+
+        matches.forEach((fraction, index) => {
+          if (!fraction) return;
+          const target = app.querySelector(`[data-target-index="${index}"]`);
+          const token = [...app.querySelectorAll(".fraction-token")]
+            .find((item) => item.dataset.fraction === fraction);
+          if (!target || !token) return;
+
+          const targetRect = target.getBoundingClientRect();
+          const tokenRect = token.getBoundingClientRect();
+          const x1 = targetRect.right - boardRect.left;
+          const y1 = targetRect.top + targetRect.height / 2 - boardRect.top;
+          const x2 = tokenRect.left - boardRect.left;
+          const y2 = tokenRect.top + tokenRect.height / 2 - boardRect.top;
+          const curve = Math.max(20, (x2 - x1) * .45);
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute(
+            "d",
+            `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`
+          );
+          path.setAttribute("class", "connector-path");
+          svg.appendChild(path);
+        });
+      }
+
+      function assign(targetIndex, fraction) {
+        matches[targetIndex] = fraction;
+        selectedFraction = "";
+        currentArgs.saved = matches.slice();
+        sendMatches();
+        render(currentArgs);
+      }
+
+      function render(args) {
+        currentArgs = args;
+        matches = Array.isArray(args.saved)
+          ? args.saved.slice()
+          : Array(args.items.length).fill("");
+        while (matches.length < args.items.length) matches.push("");
+
+        const board = document.createElement("div");
+        board.className = "matching-board";
+        const pictures = document.createElement("div");
+        pictures.className = "picture-targets";
+        const center = document.createElement("div");
+        center.setAttribute("aria-hidden", "true");
+        const bank = document.createElement("div");
+        bank.className = "fraction-bank";
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "connectors");
+        svg.setAttribute("aria-hidden", "true");
+
+        args.items.forEach((item, index) => {
+          const target = document.createElement("div");
+          target.className = `target-card${matches[index] ? " matched" : ""}`;
+          target.dataset.targetIndex = String(index);
+          target.tabIndex = 0;
+          target.setAttribute("role", "button");
+          target.setAttribute("aria-label", `${item.name} 그림에 분수 놓기`);
+          target.innerHTML =
+            `<div class="target-name">${item.name}</div>` +
+            `<div class="target-art">${item.visual}</div>` +
+            `<div class="drop-hint">${matches[index] || "여기에 놓아요"}</div>`;
+          target.addEventListener("click", () => {
+            if (selectedFraction) assign(index, selectedFraction);
+          });
+          target.addEventListener("keydown", (event) => {
+            if ((event.key === "Enter" || event.key === " ") && selectedFraction) {
+              event.preventDefault();
+              assign(index, selectedFraction);
+            }
+          });
+          pictures.appendChild(target);
+        });
+
+        const shuffled = args.tokens.slice().reverse();
+        shuffled.forEach((fraction) => {
+          const token = document.createElement("button");
+          token.type = "button";
+          token.className = `fraction-token${selectedFraction === fraction ? " selected" : ""}`;
+          token.textContent = fraction;
+          token.dataset.fraction = fraction;
+          token.setAttribute("aria-label", `${fraction} 분수 카드`);
+          token.addEventListener("click", () => {
+            if (Date.now() < ignoreClickUntil) return;
+            selectedFraction = fraction;
+            app.querySelectorAll(".fraction-token").forEach((item) => {
+              item.classList.toggle("selected", item === token);
+            });
+            app.querySelector(".board-status").textContent =
+              `${fraction} 카드를 골랐어요. 그림을 눌러 놓을 수도 있어요.`;
+          });
+          token.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              token.click();
+            }
+          });
+          bank.appendChild(token);
+        });
+
+        const boardLabel = document.createElement("div");
+        boardLabel.className = "board-status";
+        boardLabel.textContent = "분수 카드를 그림 위로 끌어다 놓아요!";
+
+        const reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "reset-button";
+        reset.textContent = "↻ 다시 해보기";
+        reset.addEventListener("click", () => {
+          matches = Array(args.items.length).fill("");
+          selectedFraction = "";
+          currentArgs.saved = matches.slice();
+          sendMatches();
+          render(currentArgs);
+        });
+
+        board.append(pictures, center, bank, svg);
+        app.replaceChildren(boardLabel, board, reset);
+        requestAnimationFrame(() => {
+          drawConnections();
+          notify("streamlit:setFrameHeight", {
+            height: Math.ceil(document.documentElement.scrollHeight),
+          });
+        });
+      }
+
+      document.addEventListener("pointerdown", (event) => {
+        const token = event.target.closest(".fraction-token");
+        if (!token) return;
+        event.preventDefault();
+        dragState = { fraction: token.dataset.fraction, pointerId: event.pointerId };
+        token.setPointerCapture(event.pointerId);
+        ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.textContent = dragState.fraction;
+        document.body.appendChild(ghost);
+        ghost.style.left = `${event.clientX - 45}px`;
+        ghost.style.top = `${event.clientY - 24}px`;
+      });
+
+      document.addEventListener("pointermove", (event) => {
+        if (!dragState || !ghost) return;
+        ghost.style.left = `${event.clientX - 45}px`;
+        ghost.style.top = `${event.clientY - 24}px`;
+        const target = document.elementFromPoint(event.clientX, event.clientY)
+          ?.closest(".target-card");
+        app.querySelectorAll(".target-card").forEach((card) => {
+          card.classList.toggle("over", card === target);
+        });
+      });
+
+      document.addEventListener("pointerup", (event) => {
+        if (!dragState) return;
+        const target = document.elementFromPoint(event.clientX, event.clientY)
+          ?.closest(".target-card");
+        const fraction = dragState.fraction;
+        dragState = null;
+        ghost?.remove();
+        ghost = null;
+        app.querySelectorAll(".target-card").forEach((card) => card.classList.remove("over"));
+        if (target && app.contains(target)) {
+          ignoreClickUntil = Date.now() + 250;
+          assign(Number(target.dataset.targetIndex), fraction);
+        } else {
+          selectedFraction = fraction;
+          app.querySelectorAll(".fraction-token").forEach((token) => {
+            token.classList.toggle("selected", token.dataset.fraction === fraction);
+          });
+          app.querySelector(".board-status").textContent =
+            `${fraction} 카드를 골랐어요. 그림에 놓아 보세요.`;
+        }
+      });
+
+      document.addEventListener("pointercancel", () => {
+        dragState = null;
+        ghost?.remove();
+        ghost = null;
+        app.querySelectorAll(".target-card").forEach((card) => card.classList.remove("over"));
+      });
+
+      window.addEventListener("resize", () => requestAnimationFrame(drawConnections));
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "streamlit:render") render(event.data.args);
+      });
+
+      notify("streamlit:componentReady", { apiVersion: 1 });
+    </script>
+  </body>
+</html>
