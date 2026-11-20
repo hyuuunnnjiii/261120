@@ -1,19 +1,19 @@
-# :earth_americas: GDP dashboard template
+# 🍰 분수 탐험대
 
-A simple Streamlit app showing the GDP of different countries in the world.
+초등학생이 그림과 조작 활동을 통해 분수의 의미와 크기를 익히는 한국어 학습 앱입니다.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gdp-dashboard-template.streamlit.app/)
+## 학습 단계
 
-### How to run it on your own machine
+1. 그림에서 색칠한 부분을 보고 분수 고르기
+2. 막대를 나누고 칸을 직접 색칠해 분수 만들기
+3. 색칠한 넓이를 비교해 더 큰 분수 고르기
+4. 그림을 보고 분자와 분모 입력하기
 
-1. Install the requirements
+각 단계에서 정답을 확인할 수 있고, 완료한 단계는 진행 표시줄에 반영됩니다. 학습 상태는 브라우저 세션 동안 유지됩니다.
 
-   ```
-   $ pip install -r requirements.txt
-   ```
+## 실행 방법
 
-2. Run the app
-
-   ```
-   $ streamlit run streamlit_app.py
-   ```
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
