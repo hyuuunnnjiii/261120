@@ -16,10 +16,29 @@ st.markdown(
     <style>
     html, body, [class*="css"] { font-family: sans-serif; }
     .stApp {
+        color-scheme: light;
+        --text-color: #352b3e;
+        --background-color: #fffaf0;
+        --secondary-background-color: #fff;
+        --primary-color: #70428c;
+        color: #352b3e;
         background:
             radial-gradient(circle at 8% 12%, #ffe6f1 0 7%, transparent 7.5%),
             radial-gradient(circle at 92% 18%, #dff5ff 0 8%, transparent 8.5%),
             linear-gradient(180deg, #fffaf0 0%, #fff 48%);
+    }
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stRadio"] label {
+        color: #352b3e;
+    }
+    .stApp input,
+    .stApp textarea,
+    .stApp [role="combobox"] {
+        color: #352b3e;
+        background-color: #fff;
+        color-scheme: light;
     }
     .block-container { max-width: 860px; padding-top: 1.5rem; }
     .hero {
@@ -38,7 +57,7 @@ st.markdown(
     .lesson-card {
         background: #fff; border: 2px solid #f6e8ff; border-radius: 24px;
         padding: 1.25rem 1.4rem; margin: .5rem 0 1rem;
-        box-shadow: 0 6px 16px rgba(98, 68, 128, .09);
+        box-shadow: 0 6px 16px rgba(98, 68, 128, .09); color: #352b3e;
     }
     .scene { display: flex; justify-content: center; padding: .8rem .4rem; }
     .color-guide {
@@ -102,7 +121,7 @@ st.markdown(
         display: flex; flex-direction: column; align-items: center;
         padding: .5rem .65rem; border: 2px solid #f4d98d;
         border-radius: 16px; background: #fff5cd;
-        box-shadow: 0 3px 8px #8c682322;
+        box-shadow: 0 3px 8px #8c682322; color: #352b3e;
     }
     .comparison-fraction small { color: #675a42; font-weight: 700; }
     .treasure-card .pizza-image, .treasure-card .round-food {
@@ -117,6 +136,7 @@ st.markdown(
         justify-content: center; gap: .45rem; margin: 1rem 0 1.25rem;
         padding: 1rem; border-radius: 22px;
         background: linear-gradient(90deg, #dff3ff, #f8e6ff, #fff1bd);
+        color: #352b3e;
     }
     .train-engine, .train-card {
         display: inline-flex; align-items: center; justify-content: center;
