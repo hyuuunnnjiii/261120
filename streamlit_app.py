@@ -87,19 +87,52 @@ st.markdown(
         display: block; width: min(58vw, 230px); height: auto;
         filter: drop-shadow(0 4px 5px #0002);
     }
-    .flower-preview, .garden-slot {
-        display: grid; place-items: center; min-height: 88px;
-    }
+    .flower-preview, .garden-slot { display: grid; place-items: center; }
+    .flower-preview { min-height: 88px; }
+    .garden-slot { min-height: 128px; }
     .flower-preview svg, .garden-slot svg { width: 68px; height: 82px; }
     .garden-slot {
-        border: 2px solid #a87b53; border-radius: 12px;
-        background: linear-gradient(180deg, #edf5df 0 66%, #a97950 66% 100%);
-        box-shadow: inset 0 2px 5px #fff9, 0 2px 0 #805b3d;
-        color: #55714d; font-weight: 800;
+        position: relative; overflow: hidden;
+        border: 3px solid #65452f; border-radius: 10px;
+        background:
+            radial-gradient(ellipse at 50% 72%, #36251a 0 5px, transparent 6px),
+            repeating-linear-gradient(168deg, transparent 0 12px, #93613f 13px 15px, transparent 16px 25px),
+            linear-gradient(180deg, #d9e8c4 0 55%, #729b53 55% 62%, #815436 62% 100%);
+        box-shadow: inset 0 2px 5px #fff8, 0 3px 0 #68482f;
+        color: #385139; font-weight: 800;
+    }
+    .garden-slot::before {
+        content: ""; position: absolute; z-index: 1;
+        top: 59%; left: 0; right: 0; height: 4px;
+        background: #5d8245; box-shadow: 0 2px 3px #344c3044;
+    }
+    .garden-slot .cell-number {
+        position: absolute; z-index: 2; top: 3px; right: 6px;
+        color: #385139; font-size: .8rem;
+    }
+    .garden-slot .seed-hole {
+        position: absolute; z-index: 2; top: 67%;
+        width: 16px; height: 7px; border-radius: 50%;
+        background: #3b291d; box-shadow: 0 1px 2px #24170f;
+    }
+    .garden-slot .growing-plant {
+        position: absolute; z-index: 2; bottom: 3px;
+        display: grid; place-items: end center;
+        animation: flower-emerge .75s cubic-bezier(.2,.8,.25,1) both;
+        transform-origin: center bottom;
+    }
+    .garden-slot .growing-plant svg {
+        width: 64px; height: 78px; transform: translateY(-18px);
+    }
+    @keyframes flower-emerge {
+        from { opacity: 0; transform: translateY(22px) scale(.25); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .garden-slot .growing-plant { animation: none; }
     }
     .garden-slot.planted {
         border-color: #8d6848;
-        background: linear-gradient(180deg, #f1f7e9 0 66%, #9a704e 66% 100%);
     }
     .tiles {
         display: grid; gap: 4px; width: min(100%, 360px);
@@ -143,13 +176,34 @@ st.markdown(
         box-shadow: 0 3px 8px #65734522; color: #294435;
     }
     .comparison-fraction small { color: #5b694c; font-weight: 700; }
+    .treasure-card {
+        min-width: 0; height: 100%; overflow: hidden;
+        padding: .35rem .25rem; border: 1px solid #d5e4c9;
+        border-radius: 12px; background: #fffdf6;
+    }
+    .treasure-card .scene { width: 100%; padding: .35rem .15rem; }
+    .treasure-card .scene > div { width: 100%; min-width: 0; }
+    .treasure-card .scene-caption {
+        display: grid; place-items: center; min-height: 2.4rem;
+        margin: .2rem .15rem .4rem; text-align: center;
+        font-size: .88rem; line-height: 1.35;
+    }
     .treasure-card .garden-bed-image {
-        width: min(24vw, 115px);
+        width: min(100%, 150px);
     }
     .treasure-card .tiles {
-        width: min(100%, 135px); gap: 2px; padding: 4px;
+        width: min(100%, 160px); gap: 2px; padding: 4px;
     }
     .treasure-card .tile { min-height: 28px; border-width: 2px; }
+    .treasure-card .objects { gap: 4px; }
+    .treasure-card .object {
+        width: 40px; height: 40px; border-radius: 10px; font-size: 1.4rem;
+    }
+    .treasure-card .color-guide {
+        gap: .25rem; margin-top: .4rem; font-size: .7rem;
+    }
+    .treasure-card .color-note { gap: .2rem; padding: .2rem .3rem; border-width: 1px; border-radius: 8px; }
+    .treasure-card .color-dot { width: 13px; height: 13px; border-width: 1px; }
     .fraction-train {
         display: flex; flex-wrap: wrap; align-items: center;
         justify-content: center; gap: .45rem; margin: 1rem 0 1.25rem;
@@ -168,6 +222,53 @@ st.markdown(
         padding: 1rem 1.2rem; border: 2px solid #d7e8ca;
         border-radius: 14px; background: #f5faef;
         font-size: 1.1rem; line-height: 1.7;
+    }
+    .garden-scoreboard {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: .6rem; padding: .55rem .85rem; margin: .35rem 0 .75rem;
+        border: 1px solid #d5e4c9; border-left: 5px solid #8a6245;
+        border-radius: 10px; background: linear-gradient(90deg, #fff8df, #f2f7e8);
+        color: #35553c; font-weight: 700;
+    }
+    .garden-scoreboard strong { color: #39734d; font-size: 1.15rem; }
+    .fairy-feedback {
+        display: flex; align-items: center; gap: .7rem;
+        padding: .8rem 1rem; margin: .55rem 0;
+        border: 2px solid #e4d18c; border-radius: 12px;
+        background: linear-gradient(110deg, #fff7d9, #f5f8e9 65%, #fbe5e8);
+        color: #38543b; animation: fairy-arrive .45s ease-out both;
+    }
+    .fairy-guide {
+        display: flex; align-items: center; gap: .65rem;
+        min-height: 54px; padding: .5rem .85rem; margin: .35rem 0 .75rem;
+        border-left: 4px solid #dfc35d; border-radius: 0 12px 12px 0;
+        background: linear-gradient(100deg, #fff8df, #f3f8e9 72%, #f9e6e9);
+        color: #38543b; line-height: 1.4;
+        animation: fairy-guide-enter .55s cubic-bezier(.2,.8,.25,1) both;
+    }
+    .fairy-guide-icon { flex: 0 0 auto; font-size: 1.75rem; animation: fairy-hover 1.4s ease-in-out infinite; }
+    .fairy-sparkle { flex: 0 0 auto; color: #c19a35; font-size: 1.25rem; animation: fairy-twinkle 1s ease-in-out infinite alternate; }
+    @keyframes fairy-guide-enter {
+        from { opacity: 0; transform: translateX(-12px) scale(.98); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fairy-twinkle {
+        from { opacity: .35; transform: scale(.75) rotate(-12deg); }
+        to { opacity: 1; transform: scale(1.15) rotate(12deg); }
+    }
+    .fairy-avatar { font-size: 2rem; animation: fairy-hover 1.4s ease-in-out infinite; }
+    .fairy-copy { flex: 1; line-height: 1.45; }
+    .fairy-points { color: #6d622e; font-weight: 900; white-space: nowrap; }
+    @keyframes fairy-arrive {
+        from { opacity: 0; transform: translateY(10px) scale(.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fairy-hover {
+        50% { transform: translateY(-4px) rotate(-5deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .fairy-avatar, .fairy-feedback, .fairy-guide,
+        .fairy-guide-icon, .fairy-sparkle { animation: none; }
     }
     [data-testid="stButton"] button, [data-testid="stFormSubmitButton"] button {
         min-height: 2.8rem; border-radius: 12px; font-weight: 700;
@@ -194,23 +295,29 @@ def fraction_html(numerator: int, denominator: int) -> str:
     )
 
 
-def flower_svg(petals: int, petal_color: str, center_color: str) -> str:
+def flower_svg(
+    petals: int, colored: int, petal_color: str, center_color: str
+) -> str:
     center = 48
     radius = 23
-    blossom = "".join(
-        f'<ellipse cx="{center + radius * math.cos(angle):.2f}" '
-        f'cy="{center + radius * math.sin(angle):.2f}" rx="9" ry="13" '
-        f'fill="{petal_color}" transform="rotate({math.degrees(angle):.1f} '
-        f'{center + radius * math.cos(angle):.2f} '
-        f'{center + radius * math.sin(angle):.2f})"/>'
-        for angle in (index * math.tau / petals for index in range(petals))
-    )
+    blossoms = []
+    for index in range(petals):
+        angle = index * math.tau / petals
+        petal_x = center + radius * math.cos(angle)
+        petal_y = center + radius * math.sin(angle)
+        color = petal_color if index < colored else "#f2ead8"
+        blossoms.append(
+            f'<ellipse cx="{petal_x:.2f}" cy="{petal_y:.2f}" '
+            f'rx="9" ry="13" fill="{color}" stroke="#9b7180" stroke-width="1" '
+            f'transform="rotate({math.degrees(angle):.1f} {petal_x:.2f} {petal_y:.2f})"/>'
+        )
     return (
-        '<svg viewBox="0 0 96 116" role="img" aria-label="직접 만든 꽃">'
+        f'<svg class="garden-bed-image" viewBox="0 0 96 116" role="img" '
+        f'aria-label="꽃잎 {petals}개 중 {colored}개가 색칠된 꽃">'
         '<path d="M48 56v49" fill="none" stroke="#47744a" stroke-width="5"/>'
         '<path d="M47 83c-15-15-24-5-17 2 6 6 14 5 18 2m1 9c13-14 23-6 17 1-5 6-12 5-17 2" '
         'fill="#83ad65" stroke="#47744a" stroke-width="2"/>'
-        + blossom
+        + "".join(blossoms)
         + f'<circle cx="{center}" cy="{center}" r="10" fill="{center_color}"/>'
         '</svg>'
     )
@@ -373,20 +480,31 @@ st.markdown(
 journey_titles = [
     "마법의 정원 입장",
     "꽃밭의 분수 관찰",
-    "막대 화단에 색칠하기",
-    "두 꽃밭의 크기 비교",
-    "그림에 맞는 분수 고르기",
+        "그림 보고 분수 고르기",
+        "꽃을 만들고 분수 연결하기",
+        "땅을 나누어 꽃 심기",
+        "마지막 정원 미션",
     "나만의 정원 완성",
 ]
-lesson_titles = journey_titles[1:5]
+lesson_titles = journey_titles[1:4]
 lesson_count = len(lesson_titles)
-questions_per_lesson = 3
+questions_per_lesson = 2
 if "lesson_index" not in st.session_state:
     st.session_state.lesson_index = 0
 if "garden_started" not in st.session_state:
     st.session_state.garden_started = False
 if "question_index" not in st.session_state:
     st.session_state.question_index = 0
+elif st.session_state.question_index >= questions_per_lesson:
+    st.session_state.question_index = questions_per_lesson - 1
+    st.session_state.feedback = None
+    st.session_state.help_state = None
+if "score" not in st.session_state:
+    st.session_state.score = 0
+if "correct_streak" not in st.session_state:
+    st.session_state.correct_streak = 0
+if "last_points" not in st.session_state:
+    st.session_state.last_points = 0
 if "feedback" not in st.session_state:
     st.session_state.feedback = None
 if "help_state" not in st.session_state:
@@ -397,21 +515,66 @@ question_index = st.session_state.question_index
 if not st.session_state.garden_started:
     st.progress(0.0, text="1단계 · 마법의 정원 입장")
 elif lesson_index < lesson_count:
+    current_stage = lesson_index + 2
+    if lesson_index == lesson_count - 1 and question_index == 1:
+        current_stage = 5
     st.progress(
-        ((lesson_index + 1) * questions_per_lesson + question_index)
-        / (6 * questions_per_lesson),
-        text=f"{lesson_index + 2}단계 · 문제 {question_index + 1}/{questions_per_lesson}",
+        (lesson_index * questions_per_lesson + question_index + 1) / 6,
+        text=f"{current_stage}단계 · 문제 {question_index + 1}/{questions_per_lesson}",
     )
 else:
     st.progress(1.0, text="6단계 · 나만의 정원 완성!")
 
+st.markdown(
+    '<div class="garden-scoreboard">'
+    f'<span>✨ 정원 점수</span><strong>{st.session_state.score}점</strong>'
+    f'<span>🌟 연속 정답 {st.session_state.correct_streak}</span></div>',
+    unsafe_allow_html=True,
+)
+
+if not st.session_state.garden_started:
+    fairy_message = "어서 와! 이름을 알려주면 함께 마법의 정원을 가꿔 보자."
+    fairy_page = "entrance"
+elif lesson_index == 0 and question_index == 0:
+    fairy_message = "색칠된 꽃잎과 전체 꽃잎을 세어 분수를 찾아보자."
+    fairy_page = "observe-flowerbed"
+elif lesson_index == 0:
+    fairy_message = "마법 안경으로 꽃밭의 절반을 찾아볼 시간이야!"
+    fairy_page = "find-half"
+elif lesson_index == 1 and question_index == 0:
+    fairy_message = "꽃잎을 골라 색칠하고, 꽃의 분수 주문을 완성해 보자."
+    fairy_page = "draw-flower"
+elif lesson_index == 1:
+    fairy_message = "분수 씨앗 카드를 알맞은 꽃 그림에 연결해 줘!"
+    fairy_page = "match-flowers"
+elif lesson_index == 2 and question_index == 0:
+    fairy_message = "땅을 똑같은 칸으로 나누고 절반만큼 꽃을 심어 보자."
+    fairy_page = "plant-half"
+elif lesson_index == 2:
+    fairy_message = "이번엔 땅의 3/4에 꽃을 피워 보자. 반짝 마법!"
+    fairy_page = "plant-three-quarters"
+else:
+    fairy_message = "정원의 모든 꽃이 피었어! 정말 멋지다."
+    fairy_page = "garden-complete"
+st.markdown(
+    f'<div class="fairy-guide" data-page="{fairy_page}">'
+    f'<span class="fairy-guide-icon">🧚</span>'
+    f'<span><b>정원 요정</b><br>{html.escape(fairy_message)}</span>'
+    '<span class="fairy-sparkle">✦</span></div>',
+    unsafe_allow_html=True,
+)
+
 if st.session_state.feedback:
     message, status = st.session_state.feedback
-    {
-        "success": st.success,
-        "warning": st.warning,
-        "info": st.info,
-    }[status](message)
+    if status == "success":
+        st.markdown(
+            '<div class="fairy-feedback"><span class="fairy-avatar">🧚</span>'
+            f'<span class="fairy-copy"><b>정원 요정</b><br>{html.escape(message)}</span>'
+            f'<span class="fairy-points">+{st.session_state.last_points}점</span></div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        {"warning": st.warning, "info": st.info}[status](message)
 
 
 def advance_question() -> None:
@@ -425,9 +588,15 @@ def advance_question() -> None:
 def submit_answer(is_correct: bool, correct_message: str, hint: str) -> None:
     st.session_state.help_state = None
     if is_correct:
+        st.session_state.correct_streak += 1
+        points = 10 + (5 if st.session_state.correct_streak >= 2 else 0)
+        st.session_state.score += points
+        st.session_state.last_points = points
         st.session_state.feedback = (correct_message, "success")
         advance_question()
     else:
+        st.session_state.correct_streak = 0
+        st.session_state.last_points = 0
         st.session_state.feedback = (hint, "warning")
     st.rerun()
 
@@ -475,14 +644,19 @@ if not st.session_state.garden_started:
     st.markdown(
         '<div class="lesson-card"><h2>정원 문이 열렸어요</h2>'
         '<p>시든 꽃밭에 마법의 물을 주고, 분수의 힘으로 꽃을 피워 주세요.</p>'
-        '<p>관찰하고, 나누고, 비교하는 네 가지 정원 미션이 기다리고 있어요.</p></div>',
+        '<p>그림 관찰, 꽃 만들기, 땅 나누기 세 가지 미션을 두 번씩 즐겨요.</p></div>',
         unsafe_allow_html=True,
     )
     if st.button("정원에 들어가기", type="primary", use_container_width=True):
         st.session_state.garden_started = True
         st.rerun()
 elif lesson_index < lesson_count:
-    st.caption(f"{lesson_index + 2}단계 · {lesson_titles[lesson_index]}")
+    stage_title = lesson_titles[lesson_index]
+    stage_number = lesson_index + 2
+    if lesson_index == lesson_count - 1 and question_index == 1:
+        stage_title = journey_titles[4]
+        stage_number = 5
+    st.caption(f"{stage_number}단계 · {stage_title}")
 
 if not st.session_state.garden_started:
     pass
@@ -507,7 +681,7 @@ elif lesson_index == 0:
             "answer": "2/6",
         },
     ]
-    if question_index == 2:
+    if question_index == 1:
         treasure_pictures = [
             ("튤립 화단", 4, 2, "flowerbed", "🌷"),
             ("새싹 모판", 6, 2, "tiles", "🌱"),
@@ -539,7 +713,7 @@ elif lesson_index == 0:
                     "전체 칸을 똑같이 나눈 뒤, 그중 절반이 색칠된 화단을 찾아보세요.",
             )
         show_help_choices(
-            "0_2",
+            "0_1",
             "색칠된 칸 수와 전체 칸 수를 세어 절반만 색칠된 화단을 찾아보세요.",
             "튤립 화단 2/4와 해바라기 정원 3/6이 정답이에요. 둘 다 전체의 절반이에요.",
         )
@@ -567,188 +741,67 @@ elif lesson_index == 0:
         )
 
 elif lesson_index == 1:
-    challenges = [
-        ("새싹 막대 화단", 6, 3),
-        ("튤립 원형 화단", 4, 1),
-        ("야생화 모판", 8, 5),
-    ]
-    name, parts, target = challenges[question_index]
-    st.subheader(f"{name}에 나만의 꽃을 심어요")
-    st.write(f"꽃을 직접 만들고, 화단 {parts}칸 중 {target}칸에 심어 분수를 표현해 보세요.")
-
-    design_col, color_col = st.columns(2)
-    with design_col:
-        petal_count = st.slider(
-            "꽃잎 수", min_value=4, max_value=10, value=6, key=f"petal_count_{question_index}"
-        )
-    with color_col:
-        petal_color = st.color_picker(
-            "꽃잎 색", "#e87594", key=f"petal_color_{question_index}"
-        )
-
-    flower_key = f"custom_flower_{question_index}"
-    flower_config = st.session_state.get(flower_key)
-    if st.button("🌱 이 모양으로 꽃 만들기", type="primary", key=f"make_flower_{question_index}"):
-        flower_config = {
-            "petals": petal_count,
-            "petal_color": petal_color,
-            "center_color": "#edc85a",
-        }
-        st.session_state[flower_key] = flower_config
-        st.rerun()
-
-    if flower_config:
+    if question_index == 0:
+        parts, target = 6, 3
+        st.subheader("꽃잎을 색칠해 분수 꽃을 그려요")
+        st.write("꽃잎 6개 중 3개를 색칠해 보세요. 완성한 꽃을 나타내는 분수도 골라요.")
+        design_col, color_col = st.columns(2)
+        with design_col:
+            colored = st.slider(
+                "색칠할 꽃잎 수", 1, parts, target, key="draw_flower_petals"
+            )
+        with color_col:
+            petal_color = st.color_picker(
+                "꽃잎 색", "#e87594", key="draw_flower_color"
+            )
         st.markdown(
-            f'<div class="flower-preview">{flower_svg(**flower_config)}</div>',
+            f'<div class="flower-preview">'
+            f'{flower_svg(parts, colored, petal_color, "#edc85a")}</div>',
             unsafe_allow_html=True,
         )
-    else:
-        st.info("꽃잎 수와 색을 고른 뒤 꽃을 만들어 보세요.")
-
-    garden_key = f"planted_flowers_{question_index}"
-    planted_flowers = st.session_state.setdefault(garden_key, {})
-    st.markdown("**화단 칸을 눌러 꽃을 심거나 옮겨 보세요.**")
-    for row_start in range(0, parts, 4):
-        row = st.columns(min(4, parts - row_start))
-        for offset, col in enumerate(row):
-            cell_index = row_start + offset
-            with col:
-                planted = planted_flowers.get(cell_index)
-                if planted:
-                    st.markdown(
-                        f'<div class="garden-slot planted">{flower_svg(**planted)}</div>',
-                        unsafe_allow_html=True,
-                    )
-                else:
-                    st.markdown(
-                        f'<div class="garden-slot">{cell_index + 1}</div>',
-                        unsafe_allow_html=True,
-                    )
-                if st.button(
-                    "꽃 뽑기" if planted else "꽃 심기",
-                    key=f"plant_flower_{question_index}_{cell_index}",
-                    help=f"{cell_index + 1}번째 화단 칸",
-                    use_container_width=True,
-                    disabled=not flower_config and not planted,
-                ):
-                    if planted:
-                        del planted_flowers[cell_index]
-                    else:
-                        planted_flowers[cell_index] = flower_config.copy()
-                    st.session_state[garden_key] = planted_flowers
-                    st.rerun()
-    colored = len(planted_flowers)
-    st.caption(f"현재 {parts}칸 중 {colored}칸에 꽃이 자라고 있어요.")
-    if colored:
-        answer_choices = fraction_choices(colored, parts, question_index)
-        with st.form(f"garden_fraction_form_{question_index}_{colored}"):
+        with st.form("draw_flower_fraction_form"):
             answer = st.radio(
-                "지금 만든 꽃밭을 나타내는 분수는 무엇인가요?",
-                answer_choices,
+                "이 꽃의 분수는 무엇인가요?",
+                fraction_choices(colored, parts, question_index),
                 horizontal=True,
-                key=f"garden_fraction_{question_index}_{colored}",
+                key="draw_flower_fraction",
             )
-            submitted = st.form_submit_button("내 꽃밭의 분수 확인", type="primary")
+            submitted = st.form_submit_button("분수 카드 고르기", type="primary")
         if submitted:
-            is_correct = answer == f"{colored}/{parts}" and colored == target
-            if answer == f"{colored}/{parts}" and colored != target:
-                hint = (
-                    f"현재 꽃밭은 {colored}/{parts}예요. 이번 미션은 {target}칸에 "
-                    "꽃을 심는 거예요. 꽃을 옮겨 목표를 맞춰 보세요."
-                )
-            else:
-                hint = (
-                    f"꽃이 심긴 칸은 {colored}칸, 화단 전체는 {parts}칸이에요. "
-                    "분수의 위와 아래 숫자를 다시 살펴보세요."
-                )
             submit_answer(
-                is_correct,
-                f"맞았어요! 직접 만든 꽃으로 {parts}칸 중 {colored}칸을 채워 {colored}/{parts}를 나타냈어요.",
-                hint,
+                answer == f"{colored}/{parts}" and colored == target,
+                f"정답이에요! 꽃잎 {parts}개 중 {colored}개를 색칠해 {colored}/{parts}를 만들었어요.",
+                f"지금 꽃은 {colored}/{parts}예요. 이번 미션은 3/6을 나타내는 꽃을 그리는 거예요.",
             )
+        show_help_choices(
+            "1_0",
+            "색칠한 꽃잎은 분수의 위 숫자, 전체 꽃잎은 아래 숫자예요.",
+            "꽃잎 6개 중 3개를 색칠했으니 정답은 3/6이에요.",
+        )
     else:
-        st.info("꽃을 만든 뒤 화단에 심어 분수를 만들어 보세요.")
-    show_help_choices(
-        f"1_{question_index}",
-        f"꽃을 심을 칸은 {target}칸, 화단의 전체 칸은 {parts}칸이에요.",
-        f"정답은 {target}/{parts}예요.",
-    )
-
-elif lesson_index == 2:
-    comparisons = [
-        (("왼쪽 튤립밭", 2, 1, "flowerbed", "🌷"), ("오른쪽 튤립밭", 3, 2, "flowerbed", "🌷"), "오른쪽"),
-        (("왼쪽 새싹 모판", 4, 3, "tiles", "🌱"), ("오른쪽 새싹 모판", 4, 2, "tiles", "🌱"), "왼쪽"),
-        (("장미 화단", 6, 3, "flowerbed", "🌹"), ("데이지 화단", 4, 2, "flowerbed", "🌼"), "같아요"),
-    ]
-    left, right, correct_answer = comparisons[question_index]
-    st.subheader("두 꽃밭에서 색칠된 영역의 크기를 비교해 보세요.")
-    left_col, right_col = st.columns(2)
-    with left_col:
-        show_scene(*left, show_fraction=True)
-    with right_col:
-        show_scene(*right, show_fraction=True)
-    with st.form(f"lesson_2_question_{question_index}"):
-        answer = st.radio(
-            "어느 꽃밭의 색칠된 부분이 더 큰가요?",
-            ["왼쪽", "오른쪽", "같아요"],
-            horizontal=True,
-            key=f"answer_2_{question_index}",
-        )
-        submitted = st.form_submit_button("비교 결과 확인", type="primary")
-    if submitted:
-        left_fraction = left[2] / left[1]
-        right_fraction = right[2] / right[1]
-        explanation = (
-            "두 꽃밭의 색칠된 크기가 같아요."
-            if left_fraction == right_fraction
-            else f"왼쪽은 {left[2]}/{left[1]}, 오른쪽은 {right[2]}/{right[1]}예요."
-        )
-        submit_answer(
-            answer == correct_answer,
-            f"정답이에요! {explanation}",
-            "전체 칸 수와 색칠된 칸 수를 함께 살펴보고 두 영역의 크기를 비교해 보세요.",
-        )
-    if left[2] / left[1] == right[2] / right[1]:
-        comparison_hint = "각 꽃밭의 분수를 보고 색칠된 영역이 같은 크기인지 확인해 보세요."
-        comparison_answer = "두 꽃밭의 색칠된 크기가 같아요."
-    else:
-        comparison_hint = "각 꽃밭의 분수를 보고 색칠된 영역의 크기를 비교해 보세요."
-        comparison_answer = (
-            f"{correct_answer} 꽃밭의 색칠된 영역이 더 커요. "
-            f"왼쪽은 {left[2]}/{left[1]}, 오른쪽은 {right[2]}/{right[1]}예요."
-        )
-    show_help_choices(f"2_{question_index}", comparison_hint, comparison_answer)
-
-elif lesson_index == 3:
-    questions = [
-        ("별빛 꽃밭", 6, 4, "flowerbed", "🌟"),
-        ("튤립 모판", 8, 5, "tiles", "🌷"),
-        ("나비 정원", 5, 3, "objects", "🦋"),
-    ]
-    st.subheader("마지막 정원 미션: 그림에 맞는 분수를 찾아요")
-    if question_index == 1:
         matching_items = [
-            ("튤립 화단", 4, 2, "flowerbed", "🌷", "2/4"),
-            ("새싹 모판", 6, 2, "tiles", "🌱", "2/6"),
-            ("나비 정원", 5, 3, "objects", "🦋", "3/5"),
+            ("벚꽃", 6, 3, "#e87594", "3/6"),
+            ("별꽃", 8, 2, "#e6b94f", "2/8"),
+            ("바람꽃", 5, 2, "#9b83c6", "2/5"),
         ]
-        fraction_options = ["1/2", "2/6", "3/5"]
-        st.write("분수 씨앗 카드를 알맞은 꽃밭에 끌어다 놓으세요.")
+        fraction_options = ["3/6", "2/8", "2/5"]
+        st.subheader("꽃 그림과 분수 카드를 이어요")
+        st.write("꽃잎이 색칠된 모습을 보고 알맞은 분수 씨앗 카드를 연결하세요.")
         component_items = [
             {
                 "name": name,
-                "visual": scene_html(name, parts, colored, kind, emoji),
+                "visual": flower_svg(parts, colored, color, "#edc85a"),
             }
-            for name, parts, colored, kind, emoji, _ in matching_items
+            for name, parts, colored, color, _ in matching_items
         ]
-        saved_key = f"fraction_matches_{question_index}"
+        saved_key = "flower_fraction_matches"
         empty_matches = [""] * len(matching_items)
         saved_matches = st.session_state.get(saved_key, empty_matches)
         selected_fractions = fraction_drag_match(
             items=component_items,
             tokens=fraction_options,
             saved=saved_matches,
-            key=f"fraction_drag_match_{question_index}",
+            key="flower_fraction_match_board",
             default=empty_matches,
         )
         if not isinstance(selected_fractions, list) or len(selected_fractions) != len(
@@ -756,61 +809,123 @@ elif lesson_index == 3:
         ):
             selected_fractions = saved_matches
         st.session_state[saved_key] = selected_fractions
-        if st.button("선 잇기 확인", type="primary", key=f"check_matches_{question_index}"):
-            correct_fractions = [item[5] for item in matching_items]
+        if st.button("꽃 카드 확인", type="primary", key="check_flower_matches"):
+            correct_fractions = [item[4] for item in matching_items]
             submit_answer(
                 selected_fractions == correct_fractions,
-                "씨앗 카드를 모두 알맞은 꽃밭에 놓았어요! 분수를 정확히 찾았네요.",
-                "색칠된 칸 수는 위 숫자, 전체 칸 수는 아래 숫자예요. 꽃밭을 다시 세어 보세요.",
+                "세 꽃에 알맞은 분수를 모두 연결했어요! 꽃잎 수를 잘 세었네요.",
+                "색칠된 꽃잎은 분수의 위, 전체 꽃잎은 아래 숫자에 놓아 보세요.",
             )
-        answer_explanation = "정답은 튤립 화단 - 2/4, 새싹 모판 - 2/6, 나비 정원 - 3/5예요."
-    elif question_index == 2:
-        st.markdown(
-            '<div class="story-card">꿀벌이 튤립 화단을 8칸으로 나누어 살펴봐요. '
-            '그중 5칸에 꽃가루가 모였어요.<br><b>꽃가루가 모인 곳은 화단의 얼마일까요?</b></div>',
-            unsafe_allow_html=True,
+        show_help_choices(
+            "1_1",
+            "꽃잎 중 색칠된 개수와 전체 개수를 세어 보세요.",
+            "정답은 벚꽃 3/6, 별꽃 2/8, 바람꽃 2/5예요.",
         )
-        show_scene("꿀벌의 튤립 화단", 8, 5, "tiles", "🌷")
-        with st.form("garden_story_form"):
+
+elif lesson_index == 2:
+    target_numerator, target_denominator = (1, 2) if question_index == 0 else (3, 4)
+    division_options = [4, 6, 8] if question_index == 0 else [4, 8]
+    st.subheader("땅을 나누고 꽃을 심어요")
+    st.write(
+        "이번 미션은 땅의 절반을 꽃으로 채우는 거예요."
+        if question_index == 0
+        else "이번에는 땅의 3/4을 꽃으로 채워 보세요."
+    )
+    parts = st.radio(
+        "땅을 몇 칸으로 나눌까요?",
+        division_options,
+        format_func=lambda value: f"{value}칸",
+        horizontal=True,
+        key=f"land_parts_{question_index}",
+    )
+    target = parts * target_numerator // target_denominator
+    seed_options = {
+        "튤립": {"petals": 6, "colored": 6, "petal_color": "#e87594", "center_color": "#edc85a"},
+        "데이지": {"petals": 8, "colored": 8, "petal_color": "#fff4d6", "center_color": "#edc85a"},
+        "해바라기": {"petals": 10, "colored": 10, "petal_color": "#f2bd43", "center_color": "#684321"},
+    }
+    seed_emojis = {"튤립": "🌷", "데이지": "🌼", "해바라기": "🌻"}
+    seed_name = st.radio(
+        "심을 꽃씨를 고르세요",
+        list(seed_options),
+        format_func=lambda name: f"{seed_emojis[name]} {name}",
+        horizontal=True,
+        key=f"land_seed_{question_index}",
+    )
+    plot_key = f"land_plants_{question_index}_{parts}"
+    plants = st.session_state.setdefault(plot_key, {})
+    legacy_seed_config = {
+        seed_emojis[name]: config for name, config in seed_options.items()
+    }
+    for cell_index, planted in list(plants.items()):
+        if isinstance(planted, str):
+            plants[cell_index] = legacy_seed_config.get(
+                planted, seed_options["튤립"]
+            ).copy()
+    for row_start in range(0, parts, 4):
+        row = st.columns(min(4, parts - row_start))
+        for offset, column in enumerate(row):
+            cell_index = row_start + offset
+            with column:
+                planted = plants.get(cell_index, "")
+                if planted:
+                    st.markdown(
+                        '<div class="garden-slot planted">'
+                        f'<span class="cell-number">{cell_index + 1}</span>'
+                        f'<div class="growing-plant">{flower_svg(**planted)}</div></div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        '<div class="garden-slot empty">'
+                        f'<span class="cell-number">{cell_index + 1}</span>'
+                        '<span class="seed-hole"></span></div>',
+                        unsafe_allow_html=True,
+                    )
+                if st.button(
+                    "꽃 뽑기" if planted else "씨앗 심기",
+                    key=f"land_cell_{question_index}_{parts}_{cell_index}",
+                    help=f"{cell_index + 1}번째 땅 칸",
+                    use_container_width=True,
+                ):
+                    if planted:
+                        del plants[cell_index]
+                    else:
+                        plants[cell_index] = seed_options[seed_name].copy()
+                    st.session_state[plot_key] = plants
+                    st.rerun()
+
+    planted_count = len(plants)
+    st.caption(f"{parts}칸 중 {planted_count}칸에 꽃을 심었어요.")
+    if planted_count:
+        with st.form(f"land_fraction_form_{question_index}_{parts}_{planted_count}"):
             answer = st.radio(
-                "그림에 맞는 분수를 골라요.",
-                ["5/8", "3/8", "5/5", "8/5"],
-                key="garden_story_answer",
-            )
-            submitted = st.form_submit_button("분수 씨앗 심기", type="primary")
-        if submitted:
-            submit_answer(
-                answer == "5/8",
-                "정답이에요! 8칸 중 5칸에 꽃가루가 모였으니 5/8이에요.",
-                "꽃가루가 모인 칸은 5칸이고, 화단은 모두 8칸이에요.",
-            )
-        answer_explanation = "정답은 5/8이에요. 8칸 중 5칸에 꽃가루가 모였어요."
-    else:
-        name, parts, colored, kind, emoji = questions[question_index]
-        show_scene(name, parts, colored, kind, emoji)
-        with st.form(f"lesson_3_question_{question_index}"):
-            answer = st.radio(
-                "꽃밭에 알맞은 분수를 고르세요.",
-                fraction_choices(colored, parts, question_index),
+                "완성한 땅을 나타내는 분수를 고르세요",
+                fraction_choices(planted_count, parts, question_index),
                 horizontal=True,
-                key=f"final_fraction_{question_index}",
+                key=f"land_fraction_{question_index}_{parts}_{planted_count}",
             )
-            submitted = st.form_submit_button("정원에 심기", type="primary")
+            submitted = st.form_submit_button("내 정원 확인", type="primary")
         if submitted:
-            submit_answer(
-                answer == f"{colored}/{parts}",
-                f"맞아요! {name}은 {colored}/{parts}만큼 색칠됐어요.",
-                "색칠된 칸 수는 위 숫자, 전체 칸 수는 아래 숫자예요.",
+            correct_fraction = f"{planted_count}/{parts}"
+            is_correct = answer == correct_fraction and planted_count == target
+            hint = (
+                f"분수는 {correct_fraction}가 맞지만, 이번 목표는 "
+                f"{target_numerator}/{target_denominator}예요. 꽃을 옮겨 목표를 맞춰 보세요."
+                if answer == correct_fraction and planted_count != target
+                else "꽃이 심긴 칸은 분자의 자리, 땅 전체 칸은 분모의 자리예요."
             )
-        answer_explanation = f"정답은 {colored}/{parts}예요. 색칠된 칸은 {colored}개, 전체는 {parts}칸이에요."
-    if question_index == 2:
-        help_hint = "꽃가루가 모인 칸은 몇 칸이고, 화단 전체는 몇 칸일까요?"
+            submit_answer(
+                is_correct,
+                f"잘했어요! {parts}칸 중 {planted_count}칸에 꽃을 심어 {correct_fraction}을 나타냈어요.",
+                hint,
+            )
     else:
-        help_hint = "색칠된 칸 수는 위 숫자, 전체 칸 수는 아래 숫자예요."
+        st.info("땅을 나눈 뒤 꽃씨를 골라 칸에 심어 보세요.")
     show_help_choices(
-        f"3_{question_index}",
-        help_hint,
-        answer_explanation,
+        f"2_{question_index}",
+        f"전체 {parts}칸 중 {target}칸에 꽃을 심으면 목표 분수 {target_numerator}/{target_denominator}가 돼요.",
+        f"정답은 {target_numerator}/{target_denominator}예요.",
     )
 
 else:
@@ -822,7 +937,14 @@ else:
         if owner_name
         else "🌸 나만의 마법의 정원 완성!"
     )
+    fairy_greeting = f"{owner_name} 친구, 정말 잘했어!" if owner_name else "정말 잘했어!"
     st.markdown(f"### {completion_title}")
+    st.markdown(
+        '<div class="fairy-feedback"><span class="fairy-avatar">🧚</span>'
+        f'<span class="fairy-copy"><b>정원 요정</b><br>{fairy_greeting} '
+        '이제 다른 친구들이 활동을 마칠 때까지 정원에서 조용히 기다려 보자.</span></div>',
+        unsafe_allow_html=True,
+    )
     st.markdown(
         '<div class="lesson-card"><div class="scene-caption">🌷　🌼　🌻　🌹　🌱</div>'
         '<p>분수를 알아보고, 꽃밭을 직접 가꾸며 정원을 완성했어요.</p></div>',
@@ -832,5 +954,9 @@ else:
         st.session_state.lesson_index = 0
         st.session_state.question_index = 0
         st.session_state.feedback = None
+        st.session_state.help_state = None
         st.session_state.garden_started = False
+        st.session_state.score = 0
+        st.session_state.correct_streak = 0
+        st.session_state.last_points = 0
         st.rerun()
