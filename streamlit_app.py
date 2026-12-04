@@ -1,3 +1,4 @@
+import html
 import math
 from pathlib import Path
 
@@ -23,9 +24,8 @@ st.markdown(
         --primary-color: #39734d;
         color: #294435;
         background:
-            radial-gradient(circle at 8% 12%, #e2f1d4 0 7%, transparent 7.5%),
-            radial-gradient(circle at 92% 18%, #ffe5e8 0 8%, transparent 8.5%),
-            linear-gradient(180deg, #f5faef 0%, #fff 48%);
+            linear-gradient(168deg, transparent 0 77%, #e3edd4 77.2% 100%),
+            linear-gradient(180deg, #e4f1d9 0 13rem, #f8f8ed 13rem 100%);
     }
     .stApp [data-testid="stMarkdownContainer"],
     .stApp [data-testid="stWidgetLabel"],
@@ -40,24 +40,33 @@ st.markdown(
         background-color: #fff;
         color-scheme: light;
     }
-    .block-container { max-width: 860px; padding-top: 1.5rem; }
+    .block-container { max-width: 860px; padding-top: 1.5rem; padding-bottom: 4rem; }
     .hero {
         position: relative; overflow: hidden;
-        padding: 1.5rem 1.7rem; border: 2px solid #fff;
-        border-radius: 22px;
-        background: linear-gradient(120deg, #dceecb, #fff2c7 58%, #f9dce2);
+        padding: 1.5rem 1.7rem 3.7rem; border: 2px solid #fff;
+        border-radius: 22px 22px 12px 12px;
+        background: linear-gradient(115deg, #d9edcb 0%, #fff2cf 62%, #f9dce2 100%);
         box-shadow: 0 8px 20px #53745224; margin-bottom: 1.25rem;
     }
-    .hero h1 { color: #315a3d; font-size: 2.2rem; }
+    .hero h1 { position: relative; z-index: 1; color: #315a3d; font-size: 2.2rem; }
+    .hero p { position: relative; z-index: 1; }
     .hero p, .scene-caption { color: #4a6550; font-size: 1.05rem; }
     .hero::after {
-        content: "🌼 🦋"; position: absolute; right: 1.1rem; top: .8rem;
-        font-size: 1.8rem; transform: rotate(8deg);
+        content: "🌷　🌼　🌻　🦋"; position: absolute; right: 1rem; bottom: .55rem;
+        z-index: 1; font-size: 1.45rem;
+    }
+    .hero::before {
+        content: ""; position: absolute; inset: auto 0 0; height: 42px;
+        background:
+            repeating-linear-gradient(78deg, transparent 0 12px, #668f51 13px 15px, transparent 16px 25px),
+            linear-gradient(180deg, #a4c985, #8fb96d);
     }
     .lesson-card {
-        background: #fff; border: 2px solid #dcebd5; border-radius: 16px;
+        background: linear-gradient(180deg, #fffdf6, #f8faef);
+        border: 2px solid #d2dfc1; border-radius: 12px;
         padding: 1.25rem 1.4rem; margin: .5rem 0 1rem;
-        box-shadow: 0 6px 16px rgba(56, 95, 61, .08); color: #294435;
+        box-shadow: 0 5px 0 #e7eddc, 0 8px 18px rgba(56, 95, 61, .08);
+        color: #294435;
     }
     .scene { display: flex; justify-content: center; padding: .8rem .4rem; }
     .color-guide {
@@ -83,11 +92,14 @@ st.markdown(
     }
     .flower-preview svg, .garden-slot svg { width: 68px; height: 82px; }
     .garden-slot {
-        border: 2px dashed #c9dabb; border-radius: 12px;
-        background: #f7fbf2; color: #63805b; font-weight: 700;
+        border: 2px solid #a87b53; border-radius: 12px;
+        background: linear-gradient(180deg, #edf5df 0 66%, #a97950 66% 100%);
+        box-shadow: inset 0 2px 5px #fff9, 0 2px 0 #805b3d;
+        color: #55714d; font-weight: 800;
     }
     .garden-slot.planted {
-        border-style: solid; border-color: #dcebd5; background: #fff;
+        border-color: #8d6848;
+        background: linear-gradient(180deg, #f1f7e9 0 66%, #9a704e 66% 100%);
     }
     .tiles {
         display: grid; gap: 4px; width: min(100%, 360px);
@@ -158,10 +170,16 @@ st.markdown(
         font-size: 1.1rem; line-height: 1.7;
     }
     [data-testid="stButton"] button, [data-testid="stFormSubmitButton"] button {
-        min-height: 2.8rem; border-radius: 16px; font-weight: 700;
+        min-height: 2.8rem; border-radius: 12px; font-weight: 700;
+        transition: transform .15s ease, box-shadow .15s ease;
     }
+    [data-testid="stButton"] button:hover, [data-testid="stFormSubmitButton"] button:hover {
+        transform: translateY(-2px); box-shadow: 0 4px 0 #d9e6d0;
+    }
+    [data-testid="stProgressBar"] > div { background: #e2ead7; border-radius: 999px; padding: 3px; }
     [data-testid="stProgressBar"] > div > div {
-        background: linear-gradient(90deg, #75a95b, #e77b91, #e6c45c);
+        background: linear-gradient(90deg, #6f9c53, #e77b91, #e6c45c);
+        border-radius: 999px;
     }
     </style>
     """,
@@ -336,13 +354,19 @@ def show_scene(
     )
 
 
+gardener_name = st.session_state.get("gardener_name", "").strip()
+garden_title = (
+        f"{html.escape(gardener_name)}의 정원 꾸미기"
+        if gardener_name
+        else "나만의 정원 꾸미기"
+)
 st.markdown(
     """
     <div class="hero">
-      <h1>🌷 마법의 분수 정원</h1>
+            <h1>🌷 {garden_title}</h1>
       <p>꽃밭을 가꾸며 분수의 비밀을 찾아봐요.</p>
     </div>
-    """,
+        """.format(garden_title=garden_title),
     unsafe_allow_html=True,
 )
 
@@ -442,6 +466,12 @@ def show_help_choices(question_key: str, hint: str, answer: str) -> None:
 
 
 if not st.session_state.garden_started:
+    st.text_input(
+        "정원 주인 이름",
+        key="gardener_name",
+        placeholder="이름을 입력해 주세요",
+        max_chars=16,
+    )
     st.markdown(
         '<div class="lesson-card"><h2>정원 문이 열렸어요</h2>'
         '<p>시든 꽃밭에 마법의 물을 주고, 분수의 힘으로 꽃을 피워 주세요.</p>'
@@ -786,7 +816,13 @@ elif lesson_index == 3:
 else:
     st.balloons()
     st.success("모든 미션을 마쳤어요! 정원의 꽃이 활짝 피었어요.")
-    st.markdown("### 🌸 나만의 마법의 정원 완성!")
+    owner_name = html.escape(st.session_state.get("gardener_name", "").strip())
+    completion_title = (
+        f"🌸 {owner_name}의 마법의 정원 완성!"
+        if owner_name
+        else "🌸 나만의 마법의 정원 완성!"
+    )
+    st.markdown(f"### {completion_title}")
     st.markdown(
         '<div class="lesson-card"><div class="scene-caption">🌷　🌼　🌻　🌹　🌱</div>'
         '<p>분수를 알아보고, 꽃밭을 직접 가꾸며 정원을 완성했어요.</p></div>',
