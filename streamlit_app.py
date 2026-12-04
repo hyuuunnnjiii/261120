@@ -271,12 +271,25 @@ st.markdown(
         border-top: 2px solid #d5e4c9; border-bottom: 2px solid #d5e4c9;
         color: #38543b;
     }
+    .reward-preview { margin: .7rem 0 1rem; padding: .8rem 0; border-top: 2px solid #d5e4c9; border-bottom: 2px solid #d5e4c9; }
+    .reward-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .45rem; margin-top: .55rem; }
+    .reward-preview-item { display: grid; grid-template-columns: 2rem 1fr; align-items: center; gap: .1rem .45rem; padding: .45rem; border-radius: 8px; background: #f5faef; }
+    .reward-preview-item > span { grid-row: span 2; font-size: 1.5rem; text-align: center; }
+    .reward-preview-item small { color: #6a754c; }
     .reward-items { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
     .reward-item {
         display: inline-flex; align-items: center; gap: .35rem;
         padding: .4rem .6rem; border: 1px solid #d5e4c9;
         border-radius: 8px; background: #f5faef; font-weight: 700;
     }
+    .garden-showcase {
+        margin: .65rem 0 1rem; padding: .85rem 1rem;
+        border: 2px solid #d2dfc1; border-radius: 12px;
+        background: linear-gradient(180deg, #e4f1d9 0 58%, #b4cf91 58% 66%, #866047 66% 100%);
+        text-align: center; color: #38543b;
+    }
+    .garden-showcase-items { min-height: 3rem; font-size: 1.9rem; }
+    .garden-showcase-flowers { padding-top: .6rem; font-size: 1.65rem; }
     @keyframes fairy-arrive {
         from { opacity: 0; transform: translateY(10px) scale(.96); }
         to { opacity: 1; transform: translateY(0) scale(1); }
@@ -533,6 +546,8 @@ if "unlocked_rewards" not in st.session_state:
     ]
 if "last_reward" not in st.session_state:
     st.session_state.last_reward = None
+if "garden_display_items" not in st.session_state:
+    st.session_state.garden_display_items = []
 if "correct_streak" not in st.session_state:
     st.session_state.correct_streak = 0
 if "last_points" not in st.session_state:
@@ -706,6 +721,18 @@ if not st.session_state.garden_started:
         '<div class="lesson-card"><h2>정원 문이 열렸어요</h2>'
         '<p>시든 꽃밭에 마법의 물을 주고, 분수의 힘으로 꽃을 피워 주세요.</p>'
         '<p>그림 관찰, 꽃 만들기, 땅 나누기 세 가지 미션을 두 번씩 즐겨요.</p></div>',
+        unsafe_allow_html=True,
+    )
+    reward_preview = "".join(
+        f'<div class="reward-preview-item"><span>{reward["icon"]}</span>'
+        f'<b>{html.escape(reward["name"])}</b>'
+        f'<small>{reward["points"]}점부터</small></div>'
+        for reward in reward_tiers
+    )
+    st.markdown(
+        '<div class="reward-preview"><b>점수를 모아 정원 선물을 받아요</b>'
+        '<div class="reward-preview-grid">'
+        f'{reward_preview}</div></div>',
         unsafe_allow_html=True,
     )
     if st.button("정원에 들어가기", type="primary", use_container_width=True):
@@ -1033,6 +1060,39 @@ else:
         f'<div class="reward-items">{unlocked_items}</div>{reward_note}</div>',
         unsafe_allow_html=True,
     )
+    unlocked_reward_data = [
+        reward for reward in reward_tiers
+        if reward["name"] in st.session_state.unlocked_rewards
+    ]
+    if unlocked_reward_data:
+        st.markdown("**받은 선물을 정원에 직접 놓아 보세요.**")
+        reward_columns = st.columns(min(4, len(unlocked_reward_data)))
+        for column, reward in zip(reward_columns, unlocked_reward_data):
+            placed = reward["name"] in st.session_state.garden_display_items
+            with column:
+                if st.button(
+                    f'{reward["icon"]} ' + ("정원에서 빼기" if placed else "정원에 놓기"),
+                    key=f'place_reward_{reward["points"]}',
+                    use_container_width=True,
+                ):
+                    if placed:
+                        st.session_state.garden_display_items.remove(reward["name"])
+                    else:
+                        st.session_state.garden_display_items.append(reward["name"])
+                    st.rerun()
+        placed_icons = "　".join(
+            reward["icon"] for reward in unlocked_reward_data
+            if reward["name"] in st.session_state.garden_display_items
+        )
+        st.markdown(
+            '<div class="garden-showcase">'
+            f'<div class="garden-showcase-items">{placed_icons or "선물을 놓아 정원을 꾸며 보세요"}</div>'
+            '<div class="garden-showcase-flowers">🌷　🌼　🌻　🌹　🌱</div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.info("첫 선물을 열면 완성한 정원에 직접 놓을 수 있어요.")
     if st.button("정원 다시 가꾸기", type="primary"):
         st.session_state.lesson_index = 0
         st.session_state.question_index = 0
@@ -1042,6 +1102,7 @@ else:
         st.session_state.score = 0
         st.session_state.unlocked_rewards = []
         st.session_state.last_reward = None
+        st.session_state.garden_display_items = []
         st.session_state.correct_streak = 0
         st.session_state.last_points = 0
         st.rerun()
