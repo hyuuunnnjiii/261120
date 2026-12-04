@@ -78,6 +78,17 @@ st.markdown(
         display: block; width: min(58vw, 230px); height: auto;
         filter: drop-shadow(0 4px 5px #0002);
     }
+    .flower-preview, .garden-slot {
+        display: grid; place-items: center; min-height: 88px;
+    }
+    .flower-preview svg, .garden-slot svg { width: 68px; height: 82px; }
+    .garden-slot {
+        border: 2px dashed #c9dabb; border-radius: 12px;
+        background: #f7fbf2; color: #63805b; font-weight: 700;
+    }
+    .garden-slot.planted {
+        border-style: solid; border-color: #dcebd5; background: #fff;
+    }
     .tiles {
         display: grid; gap: 4px; width: min(100%, 360px);
         grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -162,6 +173,28 @@ def fraction_html(numerator: int, denominator: int) -> str:
     return (
         '<span class="fraction">'
         f"<span>{numerator}</span><span>{denominator}</span></span>"
+    )
+
+
+def flower_svg(petals: int, petal_color: str, center_color: str) -> str:
+    center = 48
+    radius = 23
+    blossom = "".join(
+        f'<ellipse cx="{center + radius * math.cos(angle):.2f}" '
+        f'cy="{center + radius * math.sin(angle):.2f}" rx="9" ry="13" '
+        f'fill="{petal_color}" transform="rotate({math.degrees(angle):.1f} '
+        f'{center + radius * math.cos(angle):.2f} '
+        f'{center + radius * math.sin(angle):.2f})"/>'
+        for angle in (index * math.tau / petals for index in range(petals))
+    )
+    return (
+        '<svg viewBox="0 0 96 116" role="img" aria-label="직접 만든 꽃">'
+        '<path d="M48 56v49" fill="none" stroke="#47744a" stroke-width="5"/>'
+        '<path d="M47 83c-15-15-24-5-17 2 6 6 14 5 18 2m1 9c13-14 23-6 17 1-5 6-12 5-17 2" '
+        'fill="#83ad65" stroke="#47744a" stroke-width="2"/>'
+        + blossom
+        + f'<circle cx="{center}" cy="{center}" r="10" fill="{center_color}"/>'
+        '</svg>'
     )
 
 
@@ -505,66 +538,109 @@ elif lesson_index == 0:
 
 elif lesson_index == 1:
     challenges = [
-        ("새싹 막대 화단", 6, 3, "tiles", "🌱"),
-        ("튤립 원형 화단", 4, 1, "flowerbed", "🌷"),
-        ("야생화 모판", 8, 5, "tiles", "🌼"),
+        ("새싹 막대 화단", 6, 3),
+        ("튤립 원형 화단", 4, 1),
+        ("야생화 모판", 8, 5),
     ]
-    name, parts, target, kind, emoji = challenges[question_index]
-    st.subheader(f"{name}을(를) {parts}칸으로 나눴어요.")
-    st.write(f"{target}칸을 색칠해 분수를 만들어 보세요. 아래 숫자를 누르면 해당 칸까지 색칠돼요.")
-    count_key = f"paint_count_{question_index}"
-    st.session_state.setdefault(count_key, 0)
+    name, parts, target = challenges[question_index]
+    st.subheader(f"{name}에 나만의 꽃을 심어요")
+    st.write(f"꽃을 직접 만들고, 화단 {parts}칸 중 {target}칸에 심어 분수를 표현해 보세요.")
+
+    design_col, color_col = st.columns(2)
+    with design_col:
+        petal_count = st.slider(
+            "꽃잎 수", min_value=4, max_value=10, value=6, key=f"petal_count_{question_index}"
+        )
+    with color_col:
+        petal_color = st.color_picker(
+            "꽃잎 색", "#e87594", key=f"petal_color_{question_index}"
+        )
+
+    flower_key = f"custom_flower_{question_index}"
+    flower_config = st.session_state.get(flower_key)
+    if st.button("🌱 이 모양으로 꽃 만들기", type="primary", key=f"make_flower_{question_index}"):
+        flower_config = {
+            "petals": petal_count,
+            "petal_color": petal_color,
+            "center_color": "#edc85a",
+        }
+        st.session_state[flower_key] = flower_config
+        st.rerun()
+
+    if flower_config:
+        st.markdown(
+            f'<div class="flower-preview">{flower_svg(**flower_config)}</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.info("꽃잎 수와 색을 고른 뒤 꽃을 만들어 보세요.")
+
+    garden_key = f"planted_flowers_{question_index}"
+    planted_flowers = st.session_state.setdefault(garden_key, {})
+    st.markdown("**화단 칸을 눌러 꽃을 심거나 옮겨 보세요.**")
     for row_start in range(0, parts, 4):
         row = st.columns(min(4, parts - row_start))
         for offset, col in enumerate(row):
-            count = row_start + offset + 1
+            cell_index = row_start + offset
             with col:
+                planted = planted_flowers.get(cell_index)
+                if planted:
+                    st.markdown(
+                        f'<div class="garden-slot planted">{flower_svg(**planted)}</div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        f'<div class="garden-slot">{cell_index + 1}</div>',
+                        unsafe_allow_html=True,
+                    )
                 if st.button(
-                    f"{count}칸",
-                    type="primary" if st.session_state[count_key] == count else "secondary",
-                    key=f"paint_count_choice_{question_index}_{count}",
+                    "꽃 뽑기" if planted else "꽃 심기",
+                    key=f"plant_flower_{question_index}_{cell_index}",
+                    help=f"{cell_index + 1}번째 화단 칸",
+                    use_container_width=True,
+                    disabled=not flower_config and not planted,
                 ):
-                    st.session_state[count_key] = count
+                    if planted:
+                        del planted_flowers[cell_index]
+                    else:
+                        planted_flowers[cell_index] = flower_config.copy()
+                    st.session_state[garden_key] = planted_flowers
                     st.rerun()
-    colored = st.session_state[count_key]
-    show_scene(name, parts, colored, kind, emoji)
+    colored = len(planted_flowers)
+    st.caption(f"현재 {parts}칸 중 {colored}칸에 꽃이 자라고 있어요.")
     if colored:
-        st.markdown(
-            '<div class="lesson-card">위 숫자에는 색칠한 칸 수를, '
-            "아래 숫자에는 전체 칸 수를 써요. 꽃밭에 맞는 분수를 골라 보세요.</div>",
-            unsafe_allow_html=True,
-        )
         answer_choices = fraction_choices(colored, parts, question_index)
-        with st.form(f"paint_fraction_form_{question_index}_{colored}"):
+        with st.form(f"garden_fraction_form_{question_index}_{colored}"):
             answer = st.radio(
-                "어떤 분수가 그림과 맞을까요?",
+                "지금 만든 꽃밭을 나타내는 분수는 무엇인가요?",
                 answer_choices,
                 horizontal=True,
-                key=f"paint_fraction_{question_index}_{colored}",
+                key=f"garden_fraction_{question_index}_{colored}",
             )
-            submitted = st.form_submit_button("내 답 확인", type="primary")
+            submitted = st.form_submit_button("내 꽃밭의 분수 확인", type="primary")
         if submitted:
             is_correct = answer == f"{colored}/{parts}" and colored == target
             if answer == f"{colored}/{parts}" and colored != target:
                 hint = (
-                    f"분수는 {colored}/{parts}가 맞아요. 이번에는 {target}칸을 "
-                    "색칠하는 도전이에요. 칸 수를 바꿔 보세요."
+                    f"현재 꽃밭은 {colored}/{parts}예요. 이번 미션은 {target}칸에 "
+                    "꽃을 심는 거예요. 꽃을 옮겨 목표를 맞춰 보세요."
                 )
             else:
                 hint = (
-                    f"이 꽃밭은 {colored}/{parts}예요. 위 숫자는 색칠된 칸 수, "
-                    "아래 숫자는 전체 칸 수예요."
+                    f"꽃이 심긴 칸은 {colored}칸, 화단 전체는 {parts}칸이에요. "
+                    "분수의 위와 아래 숫자를 다시 살펴보세요."
                 )
             submit_answer(
                 is_correct,
-                f"맞았어요! {colored}/{parts}는 {parts}칸 중 {colored}칸을 색칠한 꽃밭이에요.",
+                f"맞았어요! 직접 만든 꽃으로 {parts}칸 중 {colored}칸을 채워 {colored}/{parts}를 나타냈어요.",
                 hint,
             )
     else:
-        st.info("먼저 위에서 색칠할 칸 수를 골라 보세요.")
+        st.info("꽃을 만든 뒤 화단에 심어 분수를 만들어 보세요.")
     show_help_choices(
         f"1_{question_index}",
-        f"색칠할 칸은 {target}칸, 화단의 전체 칸은 {parts}칸이에요.",
+        f"꽃을 심을 칸은 {target}칸, 화단의 전체 칸은 {parts}칸이에요.",
         f"정답은 {target}/{parts}예요.",
     )
 
