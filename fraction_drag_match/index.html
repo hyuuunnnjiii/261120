@@ -7,7 +7,7 @@
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        color: #493e32;
+        color: #294435;
         font-family: sans-serif;
         background: transparent;
       }
@@ -31,21 +31,21 @@
         position: relative;
         min-height: 130px;
         padding: 8px 6px;
-        border: 3px dashed #d8c6e8;
-        border-radius: 20px;
-        background: #fffafd;
+        border: 3px dashed #bdd4b2;
+        border-radius: 14px;
+        background: #f8fcf4;
         text-align: center;
         transition: .15s ease;
       }
       .target-card.over {
-        border-color: #ef9b43;
-        background: #fff2d6;
+        border-color: #d17389;
+        background: #fff1f3;
         transform: scale(1.02);
       }
       .target-card.matched {
         border-style: solid;
-        border-color: #83c6a5;
-        background: #f0fff6;
+        border-color: #78ae78;
+        background: #f0fff2;
       }
       .target-name {
         margin-bottom: 2px;
@@ -55,7 +55,7 @@
       .target-art { min-height: 70px; }
       .target-art .scene { padding: 0; }
       .target-art .scene-caption { display: none; }
-      .target-art .pizza-image, .target-art .round-food {
+      .target-art .garden-bed-image {
         width: 82px;
         margin: 0 auto;
       }
@@ -74,7 +74,7 @@
       .drop-hint {
         min-height: 20px;
         margin-top: 3px;
-        color: #6a5b74;
+        color: #557052;
         font-size: 13px;
         font-weight: 700;
       }
@@ -85,9 +85,9 @@
         min-height: 56px;
         border: 3px solid #fff;
         border-radius: 18px;
-        background: linear-gradient(135deg, #fff0a8, #ffd8e8);
-        box-shadow: 0 3px 8px #493e3226;
-        color: #493e32;
+        background: linear-gradient(135deg, #e1efd5, #f8dce2);
+        box-shadow: 0 3px 8px #405d3d26;
+        color: #294435;
         font-size: 20px;
         font-weight: 900;
         cursor: grab;
@@ -96,7 +96,7 @@
       }
       .fraction-token:active { cursor: grabbing; }
       .fraction-token.selected {
-        outline: 3px solid #8965c2;
+        outline: 3px solid #4e8b52;
         transform: translateY(-2px);
       }
       .connectors {
@@ -110,7 +110,7 @@
       }
       .connector-path {
         fill: none;
-        stroke: #8d68b4;
+        stroke: #6b9b5b;
         stroke-width: 4;
         stroke-linecap: round;
         stroke-dasharray: 7 6;
@@ -125,9 +125,9 @@
         place-items: center;
         border: 3px solid #fff;
         border-radius: 16px;
-        background: #ffe5a7;
+        background: #fff0bd;
         box-shadow: 0 8px 18px #0003;
-        color: #493e32;
+        color: #294435;
         font-size: 19px;
         font-weight: 900;
         pointer-events: none;
@@ -135,7 +135,7 @@
       .board-status {
         min-height: 24px;
         margin: 4px 0 8px;
-        color: #58456d;
+        color: #466348;
         font-weight: 700;
         text-align: center;
       }
@@ -143,17 +143,17 @@
         display: block;
         margin: 0 auto;
         padding: 8px 16px;
-        border: 2px solid #e8d9f3;
+        border: 2px solid #cfe0c6;
         border-radius: 14px;
         background: white;
-        color: #57456d;
+        color: #3e6748;
         font-weight: 800;
         cursor: pointer;
       }
       @media (max-width: 560px) {
         .matching-board { grid-template-columns: minmax(0, 1fr) 30px minmax(82px, .62fr); gap: 4px; }
         .target-card { min-height: 118px; padding: 6px 3px; }
-        .target-art .pizza-image, .target-art .round-food { width: 66px; }
+        .target-art .garden-bed-image { width: 66px; }
         .fraction-token { min-height: 50px; font-size: 17px; }
       }
     </style>
@@ -249,11 +249,11 @@
           target.dataset.targetIndex = String(index);
           target.tabIndex = 0;
           target.setAttribute("role", "button");
-          target.setAttribute("aria-label", `${item.name} 그림에 분수 놓기`);
+          target.setAttribute("aria-label", `${item.name} 꽃밭에 분수 놓기`);
           target.innerHTML =
             `<div class="target-name">${item.name}</div>` +
             `<div class="target-art">${item.visual}</div>` +
-            `<div class="drop-hint">${matches[index] || "여기에 놓아요"}</div>`;
+            `<div class="drop-hint">${matches[index] || "여기에 심어요"}</div>`;
           target.addEventListener("click", () => {
             if (selectedFraction) assign(index, selectedFraction);
           });
@@ -281,7 +281,7 @@
               item.classList.toggle("selected", item === token);
             });
             app.querySelector(".board-status").textContent =
-              `${fraction} 카드를 골랐어요. 그림을 눌러 놓을 수도 있어요.`;
+              `${fraction} 씨앗을 골랐어요. 꽃밭을 눌러 심을 수도 있어요.`;
           });
           token.addEventListener("keydown", (event) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -294,12 +294,12 @@
 
         const boardLabel = document.createElement("div");
         boardLabel.className = "board-status";
-        boardLabel.textContent = "분수 카드를 그림 위로 끌어다 놓아요!";
+        boardLabel.textContent = "분수 씨앗 카드를 알맞은 꽃밭에 심어요!";
 
         const reset = document.createElement("button");
         reset.type = "button";
         reset.className = "reset-button";
-        reset.textContent = "↻ 다시 해보기";
+        reset.textContent = "↻ 다시 심기";
         reset.addEventListener("click", () => {
           matches = Array(args.items.length).fill("");
           selectedFraction = "";
@@ -361,7 +361,7 @@
             token.classList.toggle("selected", token.dataset.fraction === fraction);
           });
           app.querySelector(".board-status").textContent =
-            `${fraction} 카드를 골랐어요. 그림에 놓아 보세요.`;
+            `${fraction} 씨앗을 골랐어요. 꽃밭에 심어 보세요.`;
         }
       });
 
