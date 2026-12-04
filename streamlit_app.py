@@ -225,14 +225,16 @@ st.markdown(
     }
     .garden-scoreboard {
         display: flex; align-items: center; justify-content: space-between;
-        gap: .6rem; padding: .55rem .85rem; margin: .35rem 0 .75rem;
+        flex-wrap: wrap; gap: .6rem; padding: .55rem .85rem; margin: .35rem 0 .75rem;
         border: 1px solid #d5e4c9; border-left: 5px solid #8a6245;
         border-radius: 10px; background: linear-gradient(90deg, #fff8df, #f2f7e8);
         color: #35553c; font-weight: 700;
     }
     .garden-scoreboard strong { color: #39734d; font-size: 1.15rem; }
+    .next-gift { color: #6a754c; font-size: .82rem; }
     .fairy-feedback {
         display: flex; align-items: center; gap: .7rem;
+        flex-wrap: wrap;
         padding: .8rem 1rem; margin: .55rem 0;
         border: 2px solid #e4d18c; border-radius: 12px;
         background: linear-gradient(110deg, #fff7d9, #f5f8e9 65%, #fbe5e8);
@@ -259,6 +261,22 @@ st.markdown(
     .fairy-avatar { font-size: 2rem; animation: fairy-hover 1.4s ease-in-out infinite; }
     .fairy-copy { flex: 1; line-height: 1.45; }
     .fairy-points { color: #6d622e; font-weight: 900; white-space: nowrap; }
+    .reward-pop {
+        padding: .3rem .55rem; border: 1px solid #e4d18c;
+        border-radius: 9px; background: #fff8df; color: #6d622e;
+        font-size: .88rem; font-weight: 800;
+    }
+    .reward-shelf {
+        margin: .75rem 0 1rem; padding: .85rem 1rem;
+        border-top: 2px solid #d5e4c9; border-bottom: 2px solid #d5e4c9;
+        color: #38543b;
+    }
+    .reward-items { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+    .reward-item {
+        display: inline-flex; align-items: center; gap: .35rem;
+        padding: .4rem .6rem; border: 1px solid #d5e4c9;
+        border-radius: 8px; background: #f5faef; font-weight: 700;
+    }
     @keyframes fairy-arrive {
         from { opacity: 0; transform: translateY(10px) scale(.96); }
         to { opacity: 1; transform: translateY(0) scale(1); }
@@ -489,6 +507,12 @@ journey_titles = [
 lesson_titles = journey_titles[1:4]
 lesson_count = len(lesson_titles)
 questions_per_lesson = 2
+reward_tiers = [
+    {"points": 20, "name": "반짝 씨앗 주머니", "icon": "🌱"},
+    {"points": 45, "name": "마법 물뿌리개", "icon": "💧"},
+    {"points": 70, "name": "요정의 작은 집", "icon": "🏡"},
+    {"points": 85, "name": "황금 정원 배지", "icon": "🏅"},
+]
 if "lesson_index" not in st.session_state:
     st.session_state.lesson_index = 0
 if "garden_started" not in st.session_state:
@@ -501,6 +525,14 @@ elif st.session_state.question_index >= questions_per_lesson:
     st.session_state.help_state = None
 if "score" not in st.session_state:
     st.session_state.score = 0
+if "unlocked_rewards" not in st.session_state:
+    st.session_state.unlocked_rewards = [
+        reward["name"]
+        for reward in reward_tiers
+        if st.session_state.score >= reward["points"]
+    ]
+if "last_reward" not in st.session_state:
+    st.session_state.last_reward = None
 if "correct_streak" not in st.session_state:
     st.session_state.correct_streak = 0
 if "last_points" not in st.session_state:
@@ -525,10 +557,20 @@ elif lesson_index < lesson_count:
 else:
     st.progress(1.0, text="6단계 · 나만의 정원 완성!")
 
+next_reward = next(
+    (reward for reward in reward_tiers if reward["name"] not in st.session_state.unlocked_rewards),
+    None,
+)
+gift_status = (
+    f'{next_reward["icon"]} 다음 선물 {next_reward["points"]}점 · {st.session_state.score}/{next_reward["points"]}점'
+    if next_reward
+    else "🎁 모든 정원 선물을 모았어요!"
+)
 st.markdown(
     '<div class="garden-scoreboard">'
     f'<span>✨ 정원 점수</span><strong>{st.session_state.score}점</strong>'
-    f'<span>🌟 연속 정답 {st.session_state.correct_streak}</span></div>',
+    f'<span>🌟 연속 정답 {st.session_state.correct_streak}</span>'
+    f'<span class="next-gift">{gift_status}</span></div>',
     unsafe_allow_html=True,
 )
 
@@ -570,7 +612,14 @@ if st.session_state.feedback:
         st.markdown(
             '<div class="fairy-feedback"><span class="fairy-avatar">🧚</span>'
             f'<span class="fairy-copy"><b>정원 요정</b><br>{html.escape(message)}</span>'
-            f'<span class="fairy-points">+{st.session_state.last_points}점</span></div>',
+            f'<span class="fairy-points">+{st.session_state.last_points}점</span>'
+            + (
+                f'<span class="reward-pop">🎁 {st.session_state.last_reward["icon"]} '
+                f'{html.escape(st.session_state.last_reward["name"])} 해금!</span>'
+                if st.session_state.last_reward
+                else ""
+            )
+            + "</div>",
             unsafe_allow_html=True,
         )
     else:
@@ -590,13 +639,25 @@ def submit_answer(is_correct: bool, correct_message: str, hint: str) -> None:
     if is_correct:
         st.session_state.correct_streak += 1
         points = 10 + (5 if st.session_state.correct_streak >= 2 else 0)
+        previous_score = st.session_state.score
         st.session_state.score += points
         st.session_state.last_points = points
+        newly_unlocked = [
+            reward
+            for reward in reward_tiers
+            if previous_score < reward["points"] <= st.session_state.score
+            and reward["name"] not in st.session_state.unlocked_rewards
+        ]
+        st.session_state.unlocked_rewards.extend(
+            reward["name"] for reward in newly_unlocked
+        )
+        st.session_state.last_reward = newly_unlocked[0] if newly_unlocked else None
         st.session_state.feedback = (correct_message, "success")
         advance_question()
     else:
         st.session_state.correct_streak = 0
         st.session_state.last_points = 0
+        st.session_state.last_reward = None
         st.session_state.feedback = (hint, "warning")
     st.rerun()
 
@@ -950,6 +1011,28 @@ else:
         '<p>분수를 알아보고, 꽃밭을 직접 가꾸며 정원을 완성했어요.</p></div>',
         unsafe_allow_html=True,
     )
+    unlocked_items = "".join(
+        f'<span class="reward-item"><span>{reward["icon"]}</span>'
+        f'<b>{html.escape(reward["name"])}</b></span>'
+        for reward in reward_tiers
+        if reward["name"] in st.session_state.unlocked_rewards
+    )
+    next_reward = next(
+        (reward for reward in reward_tiers if reward["name"] not in st.session_state.unlocked_rewards),
+        None,
+    )
+    reward_note = (
+        f'<p>현재 {st.session_state.score}점이에요. 다음 선물 '
+        f'{next_reward["points"] - st.session_state.score}점을 더 모으면 '
+        f'{next_reward["icon"]} {html.escape(next_reward["name"])}을 받을 수 있어요.</p>'
+        if next_reward
+        else "<p>정원 선물을 모두 모았어요!</p>"
+    )
+    st.markdown(
+        '<div class="reward-shelf"><b>내가 모은 정원 선물</b>'
+        f'<div class="reward-items">{unlocked_items}</div>{reward_note}</div>',
+        unsafe_allow_html=True,
+    )
     if st.button("정원 다시 가꾸기", type="primary"):
         st.session_state.lesson_index = 0
         st.session_state.question_index = 0
@@ -957,6 +1040,8 @@ else:
         st.session_state.help_state = None
         st.session_state.garden_started = False
         st.session_state.score = 0
+        st.session_state.unlocked_rewards = []
+        st.session_state.last_reward = None
         st.session_state.correct_streak = 0
         st.session_state.last_points = 0
         st.rerun()
